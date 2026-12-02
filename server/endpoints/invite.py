@@ -109,7 +109,9 @@ async def process(
             "message": "Could not invite to Org - missing numerical GitHub ID.",
         }
     if session.credentials.github_login:
-        invite_url = f"https://api.github.com/orgs/{server.config.github.org}/invitations"
+        org = server.config.github.org
+        who = f"{session.credentials.github_login} (id {session.credentials.github_id})"
+        invite_url = f"https://api.github.com/orgs/{org}/invitations"
         async with aiohttp.ClientSession() as httpsession:
             headers = {
                 'Accept': 'application/vnd.github.v3+json',
@@ -120,16 +122,31 @@ async def process(
                 "role": "direct_member",
             }) as rv:
                 response = await rv.json()
+                gh_message = response.get("message", "") if isinstance(response, dict) else ""
                 if rv.status == 201:
                     return {
                         "okay": True,
-                        "message": "Invitation sent!",
+                        "message": "Invitation sent! Check your email (or GitHub) to accept it.",
                     }
-                else:
+                # 422 = already invited or already a member; wait for acceptance,
+                # not an error.
+                if rv.status == 422:
                     return {
-                        "okay": False,
-                        "message": "Could not invite to Org - already invited??",
+                        "okay": True,
+                        "pending": True,
+                        "message": (
+                            f"You already have a pending invitation to the {org} "
+                            "organisation (or you are already a member). If you have "
+                            "not accepted it yet, do so on GitHub. This page updates "
+                            "itself once your membership is recorded."
+                        ),
                     }
+                # Any other status is a real failure; report what GitHub returned.
+                print(f"GitHub invite failed for {who}: {rv.status} {gh_message}")
+                return {
+                    "okay": False,
+                    "message": f"Could not invite to the {org} organisation. GitHub returned {rv.status}. {gh_message}".strip(),
+                }
     else:
         return {
             "okay": False,
