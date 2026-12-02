@@ -26,6 +26,8 @@ the License.
   /** "idle" -> "sending" -> "waiting" | "error" | "reauth" | "accepted" */
   let phase = $state("idle");
   let errorMessage = $state("");
+  /** True when GitHub reported an invitation was already pending (HTTP 422). */
+  let alreadyPending = $state(false);
   let pollTimer = null;
 
   async function sendInvite() {
@@ -40,6 +42,7 @@ the License.
       return;
     }
     if (rv.okay) {
+      alreadyPending = rv.pending === true;
       phase = "waiting";
       pollTimer = window.setTimeout(pollMembership, POLL_INTERVAL);
     } else if (rv.reauth === true) {
@@ -97,8 +100,14 @@ the License.
       </Notice>
     {:else if phase === "waiting"}
       <p class="prose">
-        An invitation has been sent to your email address. You can also review it
-        directly on GitHub.
+        {#if alreadyPending}
+          You already have a pending invitation to the organisation (or you are
+          already a member). Accept it on GitHub if you have not yet. We'll pick
+          up your membership automatically.
+        {:else}
+          An invitation has been sent to your email address. You can also review
+          it directly on GitHub.
+        {/if}
       </p>
       <a
         class="btn"
