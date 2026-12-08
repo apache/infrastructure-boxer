@@ -44,7 +44,7 @@ class GitHubConfig:
     def __init__(self, subyaml: dict):
         self.token: str = subyaml.get("token", "")
         self.org: str = subyaml.get("org", "asftest")
-        assert isinstance(self.token, str) and len(self.token) <= 90, "GitHub token must be a valid token!"
+        assert isinstance(self.token, str) and len(self.token) >= 90, "GitHub token must be a valid token!"
 
 
 class Configuration:
