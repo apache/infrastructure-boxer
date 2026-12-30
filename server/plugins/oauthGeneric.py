@@ -13,8 +13,9 @@ async def process(formdata, session, server):
     # This is a synchronous process, so we offload it to an async runner in order to let the main loop continue.
     async with aiohttp.ClientSession() as session:
         async with session.post(url, data=formdata) as rv:
+            if rv.status != 200:
+                raise RuntimeError(f"Unexpected return code for POST on {url}: {rv.status}")
             js = await rv.json()
-            assert rv.status == 200, f"Unexpected return code for GET on {url}: {rv.status}"
             js["oauth_domain"] = OAUTH_DOMAIN
             js["authoritative"] = True
             return js

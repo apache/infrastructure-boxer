@@ -71,5 +71,5 @@ def test_list_all_finds_public_and_private_repos(tmp_path):
 
 
 def test_repoconfig_rejects_missing_directories(tmp_path):
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError):
         plugins.repositories.RepoConfig({"public": str(tmp_path / "nope"), "private": str(tmp_path)})

@@ -12,8 +12,10 @@ class RepoConfig:
         self.public = subyaml.get("public", "/x1/repos/asf/")
         self.private = subyaml.get("private", "/x1/repos/private/")
         self.fallback = subyaml.get("fallback", "")
-        assert isinstance(self.public, str) and os.path.isdir(self.public), "Public repo dir must exist!"
-        assert isinstance(self.private, str) and os.path.isdir(self.private), "Private repo dir must exist!"
+        if not (isinstance(self.public, str) and os.path.isdir(self.public)):
+            raise ValueError("Public repo dir must exist!")
+        if not (isinstance(self.private, str) and os.path.isdir(self.private)):
+            raise ValueError("Private repo dir must exist!")
 
 
 class Repository:

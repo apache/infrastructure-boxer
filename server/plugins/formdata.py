@@ -25,9 +25,8 @@ async def parse_formdata(body_type, request: aiohttp.web.BaseRequest) -> dict:
                 if body_type == "json":
                     try:
                         js = json.loads(body)
-                        assert isinstance(
-                            js, dict
-                        )  # json data MUST be an dictionary object, {...}
+                        if not isinstance(js, dict):
+                            raise ValueError("JSON payload must be an object")
                         indata.update(js)
                     except ValueError:
                         raise ValueError("Erroneous payload received")
