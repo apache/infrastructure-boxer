@@ -18,7 +18,8 @@ class ServerConfig:
 class TaskConfig:
     def __init__(self, subyaml: dict):
         self.refresh_rate: int = int(subyaml.get("refresh_rate", 150))
-        assert self.refresh_rate >= 60, "Refresh rate must be at least 60 seconds!"
+        if not (self.refresh_rate >= 60):
+            raise ValueError("Refresh rate must be at least 60 seconds!")
 
 
 class OAuthConfig:
@@ -27,16 +28,20 @@ class OAuthConfig:
         self.admins: typing.List[str] = subyaml.get("admins", "").split(' ')
         self.github_client_id: str = subyaml.get("github_client_id", "")
         self.github_client_secret: str = subyaml.get("github_client_secret", "")
-        assert isinstance(self.github_client_id, str), "GitHub client ID must be a string"
-        assert isinstance(self.github_client_secret, str), "GitHub client secret must be a string"
+        if not (isinstance(self.github_client_id, str)):
+            raise ValueError("GitHub client ID must be a string")
+        if not (isinstance(self.github_client_secret, str)):
+            raise ValueError("GitHub client secret must be a string")
 
 
 class DBConfig:
     def __init__(self, subyaml: dict):
         self.dbtype: str = subyaml.get("dbtype", "sqlite")
         self.dbfile: str = subyaml.get("dbfile", "boxer.db")
-        assert self.dbtype == 'sqlite', "DB type must be SQLite for now, I dunno other types"
-        assert isinstance(self.dbfile, str) and os.path.exists(self.dbfile), "DB File must exist on disk!"
+        if not (self.dbtype == 'sqlite'):
+            raise ValueError("DB type must be SQLite for now, I dunno other types")
+        if not (isinstance(self.dbfile, str) and os.path.exists(self.dbfile)):
+            raise ValueError("DB File must exist on disk!")
 
 
 class GitHubConfig:
@@ -44,7 +49,8 @@ class GitHubConfig:
     def __init__(self, subyaml: dict):
         self.token: str = subyaml.get("token", "")
         self.org: str = subyaml.get("org", "asftest")
-        assert isinstance(self.token, str) and len(self.token) >= 90, "GitHub token must be a valid token!"
+        if not (isinstance(self.token, str) and len(self.token) >= 90):
+            raise ValueError("GitHub token must be a valid token!")
 
 
 class Configuration:
